@@ -232,7 +232,7 @@ Agents should prefer: start track → poll `GET /jobs/{id}` with backoff (not ev
 
 Search and product-read quotas are in-memory per app instance (not shared across Railway replicas the way track jobs are). Authenticated callers still get the higher per-account windows. Polling the same catalog queries on a short interval will still trip the hourly/daily search windows.
 
-Exact numbers may change without notice (env overrides: `API_V1_TRACK_*`, `API_V1_TRACK_AUTH_*`, `API_V1_JOB_READ_*`, `API_V1_READ_*`, `API_V1_READ_AUTH_*`, `API_V1_SEARCH_*`, `API_V1_SEARCH_AUTH_*`).
+Exact numbers may change without notice. Check `X-RateLimit-Limit` for the limit currently in effect.
 
 ### Headers
 
