@@ -51,7 +51,7 @@ export function createHttpApp(): Express {
   // Content-Type: text/octet-stream; normalize so body parsing + MCP SDK succeed.
   app.use(createMcpHeaderNormalizationMiddleware());
   app.use(express.json());
-  // After json(): so access logs can include JSON-RPC method when present.
+  // After json(): so access logs / usage ingest can include JSON-RPC method when present.
   app.use(createAccessLogMiddleware());
   app.set("trust proxy", 1);
 

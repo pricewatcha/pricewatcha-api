@@ -17,7 +17,7 @@ const INITIALIZE_BODY = JSON.stringify({
 });
 
 describe("access log middleware", () => {
-  it("logs method, path, status, rpc method, and omits bearer token", () => {
+  it("logs tools/call with method, path, status, rpc method, and omits bearer token", () => {
     const lines: string[] = [];
     const middleware = createAccessLogMiddleware((line) => lines.push(line));
     const prevSecret = process.env.PRICEWATCHA_MCP_PROXY_SECRET;
@@ -35,7 +35,7 @@ describe("access log middleware", () => {
         authorization: "Bearer super-secret-token",
         "user-agent": "OpenAI-Scan/1.0",
       },
-      body: { jsonrpc: "2.0", method: "tools/list", id: 2 },
+      body: { jsonrpc: "2.0", method: "tools/call", id: 2 },
     };
     const listeners: Record<string, Array<() => void>> = {};
     const res = {
@@ -60,7 +60,7 @@ describe("access log middleware", () => {
     assert.match(lines[0], /^access POST \/mcp status=200 \d+ms /);
     assert.match(lines[0], /auth=bearer/);
     assert.match(lines[0], /origin=https:\/\/platform\.openai\.com/);
-    assert.match(lines[0], /rpc=tools\/list/);
+    assert.match(lines[0], /rpc=tools\/call/);
     assert.doesNotMatch(lines[0], /super-secret-token/);
 
     if (prevSecret === undefined) {
@@ -68,6 +68,73 @@ describe("access log middleware", () => {
     } else {
       process.env.PRICEWATCHA_MCP_PROXY_SECRET = prevSecret;
     }
+  });
+
+  it("skips successful handshake and monitor RPC noise", () => {
+    const lines: string[] = [];
+    const middleware = createAccessLogMiddleware((line) => lines.push(line));
+
+    for (const method of [
+      "initialize",
+      "notifications/initialized",
+      "tools/list",
+      "ping",
+    ]) {
+      const listeners: Record<string, Array<() => void>> = {};
+      const res = {
+        statusCode: 200,
+        on(event: string, cb: () => void) {
+          (listeners[event] ??= []).push(cb);
+        },
+      };
+      middleware(
+        {
+          method: "POST",
+          path: "/mcp",
+          originalUrl: "/mcp",
+          ip: "127.0.0.1",
+          headers: { "user-agent": "Claude-User" },
+          body: { jsonrpc: "2.0", method, id: 1 },
+        } as never,
+        res as never,
+        () => undefined,
+      );
+      for (const cb of listeners.finish ?? []) {
+        cb();
+      }
+    }
+
+    assert.equal(lines.length, 0);
+  });
+
+  it("logs failed MCP requests even for handshake RPCs", () => {
+    const lines: string[] = [];
+    const middleware = createAccessLogMiddleware((line) => lines.push(line));
+    const listeners: Record<string, Array<() => void>> = {};
+    const res = {
+      statusCode: 400,
+      on(event: string, cb: () => void) {
+        (listeners[event] ??= []).push(cb);
+      },
+    };
+    middleware(
+      {
+        method: "POST",
+        path: "/",
+        originalUrl: "/",
+        ip: "127.0.0.1",
+        headers: { "user-agent": "Claude-User" },
+        body: { jsonrpc: "2.0", method: "server/discover", id: 1 },
+      } as never,
+      res as never,
+      () => undefined,
+    );
+    for (const cb of listeners.finish ?? []) {
+      cb();
+    }
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], /status=400/);
+    assert.match(lines[0], /rpc=server\/discover/);
   });
 
   it("logs oauth_error and grant diagnostics without secrets", () => {
@@ -121,6 +188,104 @@ describe("access log middleware", () => {
     assert.doesNotMatch(lines[0], /also-secret/);
   });
 
+  it("logs successful OAuth token requests", () => {
+    const lines: string[] = [];
+    const middleware = createAccessLogMiddleware((line) => lines.push(line));
+    const listeners: Record<string, Array<() => void>> = {};
+    const res = {
+      statusCode: 200,
+      json(body: unknown) {
+        return body;
+      },
+      on(event: string, cb: () => void) {
+        (listeners[event] ??= []).push(cb);
+      },
+    };
+    middleware(
+      {
+        method: "POST",
+        path: "/token",
+        originalUrl: "/token",
+        headers: {
+          accept: "application/json",
+          "content-type": "application/x-www-form-urlencoded",
+        },
+        body: { grant_type: "authorization_code" },
+      } as never,
+      res as never,
+      () => undefined,
+    );
+    for (const cb of listeners.finish ?? []) {
+      cb();
+    }
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], /POST \/token status=200/);
+    assert.match(lines[0], /grant=authorization_code/);
+  });
+
+  it("still reports usage ingest for quiet handshake traffic", async () => {
+    const prevSecret = process.env.PRICEWATCHA_MCP_PROXY_SECRET;
+    const prevBase = process.env.PRICEWATCHA_API_BASE_URL;
+    const originalFetch = globalThis.fetch;
+    process.env.PRICEWATCHA_MCP_PROXY_SECRET = "test-secret";
+    process.env.PRICEWATCHA_API_BASE_URL = "https://pricewatcha.com/api/v1";
+
+    const ingestCalls: Array<{ url: string; body: string }> = [];
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      ingestCalls.push({
+        url: String(input),
+        body: typeof init?.body === "string" ? init.body : "",
+      });
+      return { ok: true, status: 204 } as Response;
+    }) as typeof fetch;
+
+    try {
+      const lines: string[] = [];
+      const middleware = createAccessLogMiddleware((line) => lines.push(line));
+      const listeners: Record<string, Array<() => void>> = {};
+      const res = {
+        statusCode: 200,
+        on(event: string, cb: () => void) {
+          (listeners[event] ??= []).push(cb);
+        },
+      };
+      middleware(
+        {
+          method: "POST",
+          path: "/mcp",
+          originalUrl: "/mcp",
+          ip: "127.0.0.1",
+          headers: { "user-agent": "Claude-User" },
+          body: { jsonrpc: "2.0", method: "initialize", id: 1 },
+        } as never,
+        res as never,
+        () => undefined,
+      );
+      for (const cb of listeners.finish ?? []) {
+        cb();
+      }
+      await new Promise((r) => setTimeout(r, 20));
+
+      assert.equal(lines.length, 0);
+      assert.equal(ingestCalls.length, 1);
+      assert.equal(ingestCalls[0].url, "https://pricewatcha.com/api/v1/mcp-access");
+      const body = JSON.parse(ingestCalls[0].body) as { rpc?: string };
+      assert.equal(body.rpc, "initialize");
+    } finally {
+      globalThis.fetch = originalFetch;
+      if (prevSecret === undefined) {
+        delete process.env.PRICEWATCHA_MCP_PROXY_SECRET;
+      } else {
+        process.env.PRICEWATCHA_MCP_PROXY_SECRET = prevSecret;
+      }
+      if (prevBase === undefined) {
+        delete process.env.PRICEWATCHA_API_BASE_URL;
+      } else {
+        process.env.PRICEWATCHA_API_BASE_URL = prevBase;
+      }
+    }
+  });
+
   it("skips /health probe noise", () => {
     const lines: string[] = [];
     const middleware = createAccessLogMiddleware((line) => lines.push(line));
@@ -170,7 +335,7 @@ describe("access log via HTTP app", () => {
     server?.close();
   });
 
-  it("emits an access line for MCP initialize", async () => {
+  it("does not emit an access line for successful MCP initialize", async () => {
     lines.length = 0;
     const res = await fetch(`${baseUrl}/`, {
       method: "POST",
@@ -184,9 +349,10 @@ describe("access log via HTTP app", () => {
     assert.equal(res.status, 200);
     // finish may fire slightly after response body is consumed
     await new Promise((r) => setTimeout(r, 20));
-    assert.ok(
-      lines.some((line) => line.includes("POST /") && line.includes("rpc=initialize")),
-      `expected initialize access log, got: ${JSON.stringify(lines)}`,
+    assert.equal(
+      lines.length,
+      0,
+      `did not expect initialize access log, got: ${JSON.stringify(lines)}`,
     );
   });
 });

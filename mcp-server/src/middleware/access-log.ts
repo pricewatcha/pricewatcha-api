@@ -30,12 +30,26 @@ function truncate(value: string, max: number): string {
   return `${value.slice(0, max)}…`;
 }
 
-function extractJsonRpcMethod(body: unknown): string | undefined {
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return undefined;
+function extractJsonRpcMethods(body: unknown): string[] {
+  if (Array.isArray(body)) {
+    return body.flatMap((item) => extractJsonRpcMethods(item));
+  }
+  if (!body || typeof body !== "object") {
+    return [];
   }
   const method = (body as { method?: unknown }).method;
-  return typeof method === "string" && method.length > 0 ? method : undefined;
+  return typeof method === "string" && method.length > 0 ? [method] : [];
+}
+
+/** Keep Railway logs useful without handshake / monitor / crawler noise. */
+function shouldLogAccess(path: string, status: number, methods: string[]): boolean {
+  if (status >= 400) {
+    return true;
+  }
+  if (OAUTH_PATHS.has(path)) {
+    return true;
+  }
+  return methods.includes("tools/call");
 }
 
 function authKind(req: Request): "bearer" | "none" {
@@ -83,7 +97,8 @@ function oauthDiag(req: Request, path: string): string {
 }
 
 /**
- * One-line access logs for diagnosing OpenAI Scan Tools / connector traffic.
+ * One-line access logs for errors, OAuth, and MCP tool calls.
+ * Successful handshake / monitor / crawler traffic is omitted from stdout.
  * Skips noisy public probe paths (health, favicons). Never logs Authorization tokens.
  * Also fire-and-forgets MCP transport hits to the API usage ingest endpoint.
  */
@@ -129,17 +144,20 @@ export function createAccessLogMiddleware(
         headerValue(req.headers["content-type"]) ?? "-",
         40,
       );
-      const rpc = extractJsonRpcMethod(req.body) ?? "-";
+      const methods = extractJsonRpcMethods(req.body);
+      const rpc = methods.length > 0 ? methods.join(",") : "-";
       const ms = Date.now() - started;
       const oauth =
         OAUTH_PATHS.has(path)
           ? `${oauthDiag(req, path)}${oauthError ? ` oauth_error=${oauthError}` : ""}`
           : "";
-      log(
-        `access ${req.method} ${path} status=${res.statusCode} ${ms}ms ` +
-          `auth=${authKind(req)} origin=${originHeader} rpc=${rpc} ` +
-          `accept=${accept} content-type=${contentType} ua=${ua}${oauth}`,
-      );
+      if (shouldLogAccess(path, res.statusCode, methods)) {
+        log(
+          `access ${req.method} ${path} status=${res.statusCode} ${ms}ms ` +
+            `auth=${authKind(req)} origin=${originHeader} rpc=${rpc} ` +
+            `accept=${accept} content-type=${contentType} ua=${ua}${oauth}`,
+        );
+      }
 
       if (
         MCP_TRANSPORT_PATHS.has(path) &&
