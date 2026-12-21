@@ -8,6 +8,7 @@ import { createMcpHeaderNormalizationMiddleware } from "./middleware/mcp-header-
 import { createOriginValidationMiddleware } from "./middleware/origin-validation.js";
 import { getDbPool, mountOAuthRoutes } from "./oauth/setup.js";
 import { mountFaviconRoutes } from "./routes/favicon.js";
+import { mountMuseChallengeRoute } from "./routes/muse-challenge.js";
 import { mountOpenAiAppsChallengeRoute } from "./routes/openai-apps-challenge.js";
 import { mountRootPageRoutes } from "./routes/root-page.js";
 import { createServer } from "./server.js";
@@ -62,6 +63,7 @@ export function createHttpApp(): Express {
   mountFaviconRoutes(app);
   mountRootPageRoutes(app);
   mountOpenAiAppsChallengeRoute(app);
+  mountMuseChallengeRoute(app);
 
   app.use(createHostValidationMiddleware());
   app.use(createOriginValidationMiddleware());

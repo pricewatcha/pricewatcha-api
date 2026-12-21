@@ -3,6 +3,10 @@ import type { Server } from "node:http";
 import { after, before, describe, it } from "node:test";
 
 import { createHttpApp } from "../src/http-app.js";
+import {
+  MUSE_CHALLENGE_BODY,
+  MUSE_CHALLENGE_PATH,
+} from "../src/routes/muse-challenge.js";
 import { OPENAI_APPS_CHALLENGE_TOKEN } from "../src/routes/openai-apps-challenge.js";
 import { MCP_TOOL_NAMES, createServer } from "../src/server.js";
 
@@ -38,6 +42,26 @@ describe("HTTP MCP server", () => {
     assert.equal(res.status, 200);
     assert.match(res.headers.get("content-type") ?? "", /^text\/plain/);
     assert.equal(await res.text(), OPENAI_APPS_CHALLENGE_TOKEN);
+  });
+
+  it("GET /.well-known/muse-challenge/<token> returns the Muse challenge as plain text", async () => {
+    const res = await fetch(`${baseUrl}${MUSE_CHALLENGE_PATH}`, {
+      redirect: "manual",
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.redirected, false);
+    assert.match(res.headers.get("content-type") ?? "", /^text\/plain/);
+    assert.equal(await res.text(), MUSE_CHALLENGE_BODY);
+  });
+
+  it("GET /.well-known/muse-challenge with a different token is not served", async () => {
+    const res = await fetch(
+      `${baseUrl}/.well-known/muse-challenge/not-the-published-token`,
+      { redirect: "manual" },
+    );
+    assert.notEqual(res.status, 200);
+    assert.doesNotMatch(res.headers.get("content-type") ?? "", /^text\/plain/);
+    assert.notEqual(await res.text(), MUSE_CHALLENGE_BODY);
   });
 
   it("POST / is public without Bearer token", async () => {
