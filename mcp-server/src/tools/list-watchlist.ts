@@ -26,8 +26,9 @@ export function registerListWatchlist(server: McpServer): void {
     },
     async ({ api_key, limit, offset }) => {
       try {
-        const list = await getClient({ apiKey: api_key }).listWatchlist({ limit, offset });
-        return toolSuccessResult(list);
+        const client = getClient({ apiKey: api_key });
+        const list = await client.listWatchlist({ limit, offset });
+        return toolSuccessResult(list, client.lastLinkHint);
       } catch (error) {
         return handleToolError(error);
       }

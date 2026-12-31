@@ -30,12 +30,16 @@ export function registerSearchProducts(server: McpServer): void {
     },
     async ({ query }) => {
       try {
-        const results = await getClient().search(query);
-        return toolSuccessResult({
-          query,
-          count: results.length,
-          results,
-        });
+        const client = getClient();
+        const results = await client.search(query);
+        return toolSuccessResult(
+          {
+            query,
+            count: results.length,
+            results,
+          },
+          client.lastLinkHint,
+        );
       } catch (error) {
         return handleToolError(error);
       }

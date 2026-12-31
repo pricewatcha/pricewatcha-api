@@ -38,11 +38,12 @@ export function registerTrackProduct(server: McpServer): void {
     },
     async ({ url, api_key, watch, refresh }) => {
       try {
-        const job = await getClient(api_key ? { apiKey: api_key } : undefined).track(url, {
+        const client = getClient(api_key ? { apiKey: api_key } : undefined);
+        const job = await client.track(url, {
           watch: Boolean(watch),
           refresh: Boolean(refresh),
         });
-        return toolSuccessResult(formatTrackProductResult(job));
+        return toolSuccessResult(formatTrackProductResult(job), client.lastLinkHint);
       } catch (error) {
         return handleToolError(error);
       }

@@ -25,8 +25,9 @@ export function registerGetJobStatus(server: McpServer): void {
     },
     async ({ job_id }) => {
       try {
-        const job = await getClient().getJob(job_id);
-        return toolSuccessResult(formatJobStatusResult(job));
+        const client = getClient();
+        const job = await client.getJob(job_id);
+        return toolSuccessResult(formatJobStatusResult(job), client.lastLinkHint);
       } catch (error) {
         return handleToolError(error);
       }

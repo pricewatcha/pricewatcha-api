@@ -4,6 +4,10 @@ All notable changes to the **public API contract**, SDKs and MCP server in this 
 
 Package / release versioning uses **0.1.x**. HTTP API paths remain `/api/v1`.
 
+## Unreleased
+
+- Product links use Pricewatcha redirects by default. Until 31 March 2027, a verified personal API key receives direct merchant links free of charge. Anonymous REST responses with redirect links include `X-Pricewatcha-Link-Hint`. Registration is free and does not start a paid subscription. After 31 March 2027, regular link terms apply again. Existing paid `affiliate_free` entitlements remain unchanged.
+
 ## 0.1.7 - 2026-09-07
 
 ### Added
