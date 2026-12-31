@@ -14,15 +14,20 @@ info:
 
     **Product links:** Pricewatcha provides product links through its own
     redirects by default. When an affiliate partnership is confirmed and the
-    channel is approved, Pricewatcha may earn a commission. Until 31 March 2027,
-    verified users receive direct merchant links with a personal API key, free
-    of charge and without an affiliate redirect. Registration is free and does
-    not start a paid subscription. After 31 March 2027, regular link terms apply
-    again. Existing paid affiliate-free entitlements remain unchanged.
-    Anonymous REST responses with redirect links include
-    `X-Pricewatcha-Link-Hint`. Create a free key at
-    https://pricewatcha.com/profile#api-keys. Details:
-    https://pricewatcha.com/en/developers
+    channel is approved, Pricewatcha may earn a commission. Until March 31, 2027,
+    verified users receive direct merchant links with a personal API key on
+    eligible REST requests, free of charge and without an affiliate redirect.
+    Hosted MCP catalog tools currently cannot send a personal API key.
+    Registration is free and does not start a paid subscription. After
+    March 31, 2027, regular link terms apply again. Existing paid
+    affiliate-free access remains unaffected. Keep `product_url` unchanged
+    as the buy link and use `product_id` to identify the product. Do not
+    resolve redirects automatically. Anonymous REST responses include
+    `X-Pricewatcha-Link-Mode`, `X-Pricewatcha-Link-Entitlement`,
+    `X-Pricewatcha-Grace-Until`, `X-Pricewatcha-Registration-URL` and,
+    when redirect links are present, `X-Pricewatcha-Link-Hint`.
+    Create a free key at https://pricewatcha.com/profile#api-keys. Details:
+    https://pricewatcha.com/en/developers#authentication
 
     **Disclaimers:** Endpoints may change. Prices are informational;
     merchant prices are authoritative. Not financial advice.

@@ -76,7 +76,7 @@ export function reportMcpAccessEvent(
       ...(payload.client_origin
         ? { "X-Pricewatcha-Client-Origin": payload.client_origin }
         : {}),
-      "User-Agent": "@pricewatcha/mcp-server/0.1.7",
+      "User-Agent": "@pricewatcha/mcp-server/0.1.8",
     },
     body: JSON.stringify(body),
     signal: controller.signal,
