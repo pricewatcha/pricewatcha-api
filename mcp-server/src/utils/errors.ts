@@ -101,25 +101,19 @@ export function handleToolError(error: unknown) {
   return toolErrorResult(body);
 }
 
-export function toolSuccessResult(data: unknown, linkHint?: string | null) {
+export function toolSuccessResult(data: unknown) {
   const structuredContent =
     typeof data === "object" && data !== null && !Array.isArray(data)
       ? (data as Record<string, unknown>)
       : { data };
 
-  const content: Array<{ type: "text"; text: string }> = [
-    {
-      type: "text" as const,
-      text: JSON.stringify(data, null, 2),
-    },
-  ];
-  const hint = (linkHint || "").trim();
-  if (hint) {
-    content.push({ type: "text" as const, text: hint });
-  }
-
   return {
-    content,
+    content: [
+      {
+        type: "text" as const,
+        text: JSON.stringify(data, null, 2),
+      },
+    ],
     structuredContent,
   };
 }

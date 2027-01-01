@@ -44,8 +44,6 @@ curl -s -X POST "{{API_BASE}}/alerts" \
   }'
 ```
 
-Pricewatcha provides product links through its own redirects by default. Until **31 March 2027**, a verified personal API key receives direct merchant links free of charge. [Register](https://pricewatcha.com/profile#api-keys) and create a key in [Profile & API Keys](https://pricewatcha.com/profile#api-keys). Registration does not start a paid subscription. Details: [Product links and grace period](#product-links).
-
 For authentication and data boundaries, see [Authentication](#authentication) and [Data boundaries](#data-model).
 
 ---

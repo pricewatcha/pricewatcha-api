@@ -38,8 +38,6 @@ export class PricewatchaClient {
   private readonly baseUrl: string;
   private readonly fetchFn: typeof fetch;
   private readonly headers: Record<string, string>;
-  /** Last `X-Pricewatcha-Link-Hint` from an API response, if the grace offer is active. */
-  lastLinkHint: string | null = null;
 
   constructor(options: PricewatchaClientOptions = {}) {
     this.baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/$/, "");
@@ -87,8 +85,6 @@ export class PricewatchaClient {
       },
       ...rest,
     });
-
-    this.lastLinkHint = response.headers.get("X-Pricewatcha-Link-Hint");
 
     if (!expectedList.includes(response.status)) {
       const parsed = await this.parseErrorResponse(response);

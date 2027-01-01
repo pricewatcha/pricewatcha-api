@@ -24,9 +24,8 @@ export function registerGetProduct(server: McpServer): void {
     },
     async ({ product_id }) => {
       try {
-        const client = getClient();
-        const product = await client.getProduct(product_id);
-        return toolSuccessResult(product, client.lastLinkHint);
+        const product = await getClient().getProduct(product_id);
+        return toolSuccessResult(product);
       } catch (error) {
         return handleToolError(error);
       }

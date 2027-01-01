@@ -25,9 +25,8 @@ export function registerUnwatchProduct(server: McpServer): void {
     },
     async ({ api_key, product_id }) => {
       try {
-        const client = getClient({ apiKey: api_key });
-        const status = await client.unwatchProduct(product_id);
-        return toolSuccessResult(status, client.lastLinkHint);
+        const status = await getClient({ apiKey: api_key }).unwatchProduct(product_id);
+        return toolSuccessResult(status);
       } catch (error) {
         return handleToolError(error);
       }

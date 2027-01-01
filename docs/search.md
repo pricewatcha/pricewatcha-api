@@ -40,7 +40,7 @@ curl -s "{{API_BASE}}/search?q=Darth+Vader+DX27"
     "product_id": "prod_a1b2c3d4e5",
     "name": "iPhone 15 Pro",
     "shop": "Swappie",
-    "product_url": "https://pricewatcha.com/r/prod_a1b2c3d4e5?ch=api&v=2&sig=…",
+    "product_url": "https://swappie.com/de/p/iphone-15-pro/",
     "current_price": 505,
     "currency": "EUR",
     "status": "active",
@@ -50,7 +50,7 @@ curl -s "{{API_BASE}}/search?q=Darth+Vader+DX27"
 ]
 ```
 
-Use `product_id` to identify the product, `shop` to recognise the merchant, and pass `product_url` on unchanged as the buy link. Do not resolve that URL automatically. Free and anonymous responses use a signed Pricewatcha link. Following it can pass through an affiliate provider when a partnership and the current channel permission allow that. Until 31 March 2027, a verified account using a personal API key also receives the merchant URL on eligible API and MCP requests. After that date, regular link terms apply again. Existing paid affiliate-free entitlements remain unchanged. Create a free key in [Profile & API Keys](https://pricewatcha.com/profile#api-keys). Re-submitting a Pricewatcha `product_url` to `/track` resolves the same product without an external request.
+Use `product_url` for direct linking without an extra `GET /products/{id}` call.
 
 Results always include `google_product_category_id` and `google_product_category_name` (`null` when unset). You do not need an extra query parameter.
 

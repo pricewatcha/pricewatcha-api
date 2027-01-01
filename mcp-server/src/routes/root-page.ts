@@ -10,11 +10,9 @@ const ROOT_HTML = `<!DOCTYPE html>
 </head>
 <body>
   <p>Pricewatcha MCP server — use POST for MCP requests.</p>
-  <p>Product links use Pricewatcha redirects by default. Verified personal API keys can receive direct merchant URLs free of charge until 31 March 2027. Registration is free and does not start a paid subscription.</p>
   <p>
     <a href="https://pricewatcha.com">Pricewatcha</a> ·
     <a href="https://pricewatcha.com/en/developers">Developer docs</a> ·
-    <a href="https://pricewatcha.com/profile#api-keys">API keys</a> ·
     <a href="https://pricewatcha.com/en/pricewatcha-in-claude-and-chatgpt">MCP setup guide</a>
   </p>
 </body>

@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { PricewatchaAPIError, type ApiErrorBody } from "@pricewatcha/sdk";
 
-import { buildStructuredToolError, handleToolError, toolSuccessResult } from "../src/utils/errors.js";
+import { buildStructuredToolError, handleToolError } from "../src/utils/errors.js";
 
 const JOB_NOT_FOUND_BODY = {
   code: "job_not_found",
@@ -111,18 +111,5 @@ describe("MCP structured error pass-through", () => {
       if (prev === undefined) delete process.env.PRICEWATCHA_MCP_DEBUG;
       else process.env.PRICEWATCHA_MCP_DEBUG = prev;
     }
-  });
-});
-
-describe("MCP grace link hint", () => {
-  it("adds the hint once without changing the JSON payload", () => {
-    const data = { query: "ssd", count: 1, results: [{ product_id: "prod_1" }] };
-    const hint =
-      "Direct merchant URLs are available free of charge until March 31, 2027. Simply create a free verified Pricewatcha account and use your personal API key. Learn more: https://pricewatcha.com/en/developers";
-    const result = toolSuccessResult(data, hint);
-    assert.equal(result.content.length, 2);
-    assert.deepEqual(JSON.parse(result.content[0].text), data);
-    assert.equal(result.content[1].text, hint);
-    assert.deepEqual(result.structuredContent, data);
   });
 });

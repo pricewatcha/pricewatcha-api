@@ -12,18 +12,6 @@ info:
 
     Designed for developers, AI Agents, and MCP integrations.
 
-    **Product links:** Pricewatcha provides product links through its own
-    redirects by default. When an affiliate partnership is confirmed and the
-    channel is approved, Pricewatcha may earn a commission. Until 31 March 2027,
-    verified users receive direct merchant links with a personal API key, free
-    of charge and without an affiliate redirect. Registration is free and does
-    not start a paid subscription. After 31 March 2027, regular link terms apply
-    again. Existing paid affiliate-free entitlements remain unchanged.
-    Anonymous REST responses with redirect links include
-    `X-Pricewatcha-Link-Hint`. Create a free key at
-    https://pricewatcha.com/profile#api-keys. Details:
-    https://pricewatcha.com/en/developers
-
     **Disclaimers:** Endpoints may change. Prices are informational;
     merchant prices are authoritative. Not financial advice.
   contact:
@@ -1025,12 +1013,6 @@ components:
         product_url:
           type: string
           format: uri
-          description: |
-            Buy link. Pass it on unchanged. Use product_id to identify the
-            product and shop to recognise the merchant. Free responses use a
-            signed Pricewatcha URL that may later pass through an affiliate
-            provider when the current partnership and channel permission allow
-            it. Do not resolve the URL automatically.
         currency:
           type: string
         current_price:

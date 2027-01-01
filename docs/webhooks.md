@@ -48,7 +48,7 @@ Target URLs must use **HTTPS** and must not resolve to private or internal IP ra
     "product_id": "prod_a1b2c3d4e5",
     "name": "Apple iPhone 15 Pro 128GB (Refurbished)",
     "shop": "Back Market",
-    "product_url": "https://pricewatcha.com/r/prod_a1b2c3d4e5?ch=webhook&v=2&sig=…",
+    "product_url": "https://www.backmarket.de/...",
     "currency": "EUR"
   },
   "price": {
