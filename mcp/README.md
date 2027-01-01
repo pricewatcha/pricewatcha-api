@@ -56,7 +56,7 @@ Pricewatcha is available as an approved ChatGPT plugin in the official Plugins s
 2. Open the listing and click **Install plugin**
 3. Confirm **Connect Pricewatcha** on the authorization screen (OAuth)
 
-No API key is required for the MCP connection. Alert and watchlist tools need a Pricewatcha API key (`pwk_live_...`). Catalog tools `search_products`, `get_product`, `get_price_history` and `get_job_status` currently have no `api_key` parameter. MCP OAuth is not a Pricewatcha API key.
+No API key is required for the MCP connection. Alert and watchlist tools need a Pricewatcha API key (`pwk_live_...`).
 
 ## Agent guidelines
 

@@ -56,7 +56,7 @@ curl -s -X POST "https://pricewatcha.com/api/v1/alerts" \
   }'
 ```
 
-Product links use signed Pricewatcha redirects by default. Keep `product_url` unchanged as the buy link and use `product_id` to identify the product. REST authentication, grace-period eligibility and hosted MCP limits are documented in [Authentication](#authentication).
+Pricewatcha provides product links through its own redirects by default. Until **31 March 2027**, a verified personal API key receives direct merchant links free of charge. [Register](https://pricewatcha.com/profile#api-keys) and create a key in [Profile & API Keys](https://pricewatcha.com/profile#api-keys). Registration does not start a paid subscription. Details: [Product links and grace period](#product-links).
 
 For authentication and data boundaries, see [Authentication](#authentication) and [Data boundaries](#data-model).
 
@@ -68,46 +68,11 @@ No credential required for catalog [search](search.md), product detail, price hi
 
 ### Product links and grace period
 
-Pricewatcha returns `product_url` as the buy link. Pass that value on unchanged. Use `product_id` to identify the product. Do not resolve redirects automatically.
+Pricewatcha provides product links through its own redirects by default. When an existing affiliate partnership is confirmed and the current channel is approved, Pricewatcha may earn a commission.
 
-Anonymous and free REST responses use a signed Pricewatcha URL by default. Following that URL can pass through an affiliate provider when an approved partnership exists for the current channel.
+Until **31 March 2027**, verified users receive direct merchant links with a personal API key, free of charge and without an affiliate redirect. [Register for free](https://pricewatcha.com/profile#api-keys) and manage keys in [Profile & API Keys](https://pricewatcha.com/profile#api-keys). Registration does not start a paid subscription. After 31 March 2027, regular link terms apply again. Existing paid `affiliate_free` entitlements remain unchanged.
 
-Until **March 31, 2027**, a verified personal API key can receive direct merchant links on eligible REST requests, free of charge. Send:
-
-```http
-Authorization: Bearer pwk_live_…
-```
-
-Create a free account, verify the email address, then create a key in [Profile & API Keys](https://pricewatcha.com/profile#api-keys). Registration does not start a paid subscription. After March 31, 2027, regular link terms apply again. Existing paid affiliate-free access remains unaffected.
-
-#### REST
-
-Anonymous catalog calls such as `GET /search`, `GET /products/{id}`, `POST /track` and `GET /jobs/{id}` stay on redirect links. The same calls with a verified personal API key can receive direct merchant links while the grace period is active.
-
-While the offer is active, anonymous REST responses include:
-
-- `X-Pricewatcha-Link-Mode`
-- `X-Pricewatcha-Link-Entitlement`
-- `X-Pricewatcha-Grace-Until`
-- `X-Pricewatcha-Registration-URL`
-- `X-Pricewatcha-Link-Hint` when the response contains redirect links
-
-#### Hosted MCP
-
-Hosted MCP authenticates some connector clients with MCP OAuth. That OAuth session is not a Pricewatcha account and is not forwarded to the Pricewatcha API as a personal API key.
-
-| Tool | Personal API key | Grace-period direct links |
-|------|------------------|---------------------------|
-| `search_products` | Not supported | No. Catalog calls stay anonymous. |
-| `get_product` | Not supported | No. Catalog calls stay anonymous. |
-| `get_price_history` | Not supported | No buy link in the payload. |
-| `get_job_status` | Not supported | No. The completed product keeps redirect links. |
-| `track_product` | Optional `api_key` | Yes, when the key belongs to a verified active account. |
-| Watchlist and alert tools | Required `api_key` | Yes, on responses that include product links. |
-
-When a hosted MCP tool receives a grace hint, the JSON payload stays in the first text block and the hint is added as a second informational text block.
-
-Successful tool results remain JSON-compatible with existing clients that read only the first content block.
+Anonymous access remains free. Hosted MCP catalog calls stay anonymous unless the tool sends a personal API key. MCP OAuth is not yet tied to a Pricewatcha account. While the offer is active, anonymous REST responses with redirect links include `X-Pricewatcha-Link-Hint`, `X-Pricewatcha-Link-Mode`, `X-Pricewatcha-Link-Entitlement` and `X-Pricewatcha-Grace-Until`. Learn more: [https://pricewatcha.com/en/developers](https://pricewatcha.com/en/developers).
 
 Protected API v1 endpoints (alerts, webhooks, authenticated track callbacks) use:
 
@@ -522,7 +487,7 @@ curl -s "https://pricewatcha.com/api/v1/search?q=Darth+Vader+DX27"
 ]
 ```
 
-Use `product_id` to identify the product, `shop` to recognise the merchant, and pass `product_url` on unchanged as the buy link. Do not resolve that URL automatically. Anonymous REST responses use a signed Pricewatcha link. Following it can pass through an affiliate provider when a partnership and the current channel permission allow that. Until March 31, 2027, a verified personal API key can receive the merchant URL on eligible REST search requests. Hosted MCP `search_products` currently cannot send a personal API key, so those results keep redirect links. After that date, regular link terms apply again. Existing paid affiliate-free access remains unaffected. Create a free key in [Profile & API Keys](https://pricewatcha.com/profile#api-keys). Re-submitting a Pricewatcha `product_url` to `/track` resolves the same product without an external request. Preview demo products can still return a merchant URL.
+Use `product_id` to identify the product, `shop` to recognise the merchant, and pass `product_url` on unchanged as the buy link. Do not resolve that URL automatically. Free and anonymous responses use a signed Pricewatcha link. Following it can pass through an affiliate provider when a partnership and the current channel permission allow that. Until 31 March 2027, a verified account using a personal API key also receives the merchant URL on eligible API and MCP requests. After that date, regular link terms apply again. Existing paid affiliate-free entitlements remain unchanged. Create a free key in [Profile & API Keys](https://pricewatcha.com/profile#api-keys). Re-submitting a Pricewatcha `product_url` to `/track` resolves the same product without an external request.
 
 Results always include `google_product_category_id` and `google_product_category_name` (`null` when unset). You do not need an extra query parameter.
 
@@ -1009,7 +974,7 @@ Pricewatcha exposes a **remote MCP endpoint**: no local installation required. C
 https://mcp.pricewatcha.com
 ```
 
-Hosted MCP catalog tools `search_products`, `get_product`, `get_price_history` and `get_job_status` currently have no `api_key` parameter. Those calls stay anonymous, so product links remain Pricewatcha redirects. `track_product` accepts an optional personal API key and can receive direct merchant URLs through March 31, 2027 when the key belongs to a verified active account. MCP OAuth authorizes the connector session and is not a Pricewatcha API key. Create a free key in [Profile & API Keys](https://pricewatcha.com/profile#api-keys). Registration does not start a paid subscription. Details: [Authentication](#authentication).
+Catalog tools return Pricewatcha redirect links unless the call includes a verified personal API key. Until **31 March 2027**, that key can receive direct merchant URLs free of charge. Hosted MCP without a personal key stays anonymous. [Register](https://pricewatcha.com/profile#api-keys) and manage keys in [Profile & API Keys](https://pricewatcha.com/profile#api-keys). Registration does not start a paid subscription. Current terms: [https://pricewatcha.com/en/developers](https://pricewatcha.com/en/developers).
 
 For step-by-step setup, see [Claude](#integration-claude), [ChatGPT](#integration-chatgpt), [n8n](#integration-n8n) and [Make](#integration-make) below.
 
@@ -1447,23 +1412,9 @@ All notable changes to the **public API contract**, SDKs and MCP server in this 
 
 Package / release versioning uses **0.1.x**. HTTP API paths remain `/api/v1`.
 
-### 0.1.8 - 2026-12-31
+### Unreleased
 
-#### Added
-
-- **Signed product redirects:** anonymous and free API responses return a Pricewatcha `product_url` by default. Keep using `product_url` unchanged as the buy link and `product_id` to identify the product. Do not resolve redirects automatically.
-- **Channel-specific affiliate handling:** following a Pricewatcha link can pass through an affiliate provider when an approved partnership exists for the current channel.
-- **Temporary direct merchant links:** until March 31, 2027, a verified personal API key can receive direct merchant links on eligible authenticated REST requests, free of charge. `track_product` can send that key. Hosted MCP catalog tools currently cannot.
-- **Link response headers:** `X-Pricewatcha-Link-Mode`, `X-Pricewatcha-Link-Entitlement`, `X-Pricewatcha-Grace-Until`, `X-Pricewatcha-Registration-URL` and `X-Pricewatcha-Link-Hint`.
-- **MCP informational hint:** successful hosted MCP results keep the JSON payload in the first text block and may add a second text block with the grace hint.
-- **Documentation:** developer docs, OpenAPI metadata and MCP instructions describe the current link behaviour, header set and authentication limits.
-
-#### Compatibility
-
-- Existing integrations should keep reading `product_url` as the buy link. The field remains a URL that can be opened unchanged.
-- Extra HTTP headers and the optional second MCP text block do not change the JSON schema.
-- HTTP API `/api/v1` and the MCP protocol version are unchanged.
-- SDK and MCP packages are bumped to 0.1.8.
+- Product links use Pricewatcha redirects by default. Until 31 March 2027, a verified personal API key receives direct merchant links free of charge. Anonymous REST responses with redirect links include `X-Pricewatcha-Link-Hint`. Registration is free and does not start a paid subscription. After 31 March 2027, regular link terms apply again. Existing paid `affiliate_free` entitlements remain unchanged.
 
 ### 0.1.7 - 2026-09-07
 

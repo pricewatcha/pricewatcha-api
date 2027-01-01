@@ -4,23 +4,9 @@ All notable changes to the **public API contract**, SDKs and MCP server in this 
 
 Package / release versioning uses **0.1.x**. HTTP API paths remain `/api/v1`.
 
-## 0.1.8 - 2026-12-31
+## Unreleased
 
-### Added
-
-- **Signed product redirects:** anonymous and free API responses return a Pricewatcha `product_url` by default. Keep using `product_url` unchanged as the buy link and `product_id` to identify the product. Do not resolve redirects automatically.
-- **Channel-specific affiliate handling:** following a Pricewatcha link can pass through an affiliate provider when an approved partnership exists for the current channel.
-- **Temporary direct merchant links:** until March 31, 2027, a verified personal API key can receive direct merchant links on eligible authenticated REST requests, free of charge. `track_product` can send that key. Hosted MCP catalog tools currently cannot.
-- **Link response headers:** `X-Pricewatcha-Link-Mode`, `X-Pricewatcha-Link-Entitlement`, `X-Pricewatcha-Grace-Until`, `X-Pricewatcha-Registration-URL` and `X-Pricewatcha-Link-Hint`.
-- **MCP informational hint:** successful hosted MCP results keep the JSON payload in the first text block and may add a second text block with the grace hint.
-- **Documentation:** developer docs, OpenAPI metadata and MCP instructions describe the current link behaviour, header set and authentication limits.
-
-### Compatibility
-
-- Existing integrations should keep reading `product_url` as the buy link. The field remains a URL that can be opened unchanged.
-- Extra HTTP headers and the optional second MCP text block do not change the JSON schema.
-- HTTP API `/api/v1` and the MCP protocol version are unchanged.
-- SDK and MCP packages are bumped to 0.1.8.
+- Product links use Pricewatcha redirects by default. Until 31 March 2027, a verified personal API key receives direct merchant links free of charge. Anonymous REST responses with redirect links include `X-Pricewatcha-Link-Hint`. Registration is free and does not start a paid subscription. After 31 March 2027, regular link terms apply again. Existing paid `affiliate_free` entitlements remain unchanged.
 
 ## 0.1.7 - 2026-09-07
 
