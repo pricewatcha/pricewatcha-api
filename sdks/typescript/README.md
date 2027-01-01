@@ -38,6 +38,7 @@ const client = new PricewatchaClient();
 // Demo product (no scrape)
 const demo = await client.getProduct("demo_iphone_15_pro");
 console.log(demo.name, demo.current_price, demo.currency);
+console.log(client.lastNotice, client.lastNoticeUrl);
 
 // Async track + poll
 const job = await client.track("https://www.backmarket.de/de-de/p/your-product-path");

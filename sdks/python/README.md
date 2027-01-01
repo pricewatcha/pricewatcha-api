@@ -35,6 +35,7 @@ client = Pricewatcha()  # default: https://pricewatcha.com/api/v1
 # Demo product (no scrape)
 product = client.get_product("demo_iphone_15_pro")
 print(product["name"], product["current_price"], product["currency"])
+print(client.last_notice, client.last_notice_url)
 
 # Async track + poll
 job = client.track("https://www.backmarket.de/de-de/p/your-product-path")

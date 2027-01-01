@@ -38,12 +38,16 @@ export class PricewatchaClient {
   private readonly baseUrl: string;
   private readonly fetchFn: typeof fetch;
   private readonly headers: Record<string, string>;
+  /** Last `X-Pricewatcha-Notice` from an API response, if a developer notice is active. */
+  lastNotice: string | null = null;
+  /** Last `X-Pricewatcha-Notice-URL` from an API response, if provided. */
+  lastNoticeUrl: string | null = null;
 
   constructor(options: PricewatchaClientOptions = {}) {
     this.baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/$/, "");
     this.fetchFn = options.fetch ?? globalThis.fetch;
     this.headers = {
-      "User-Agent": "@pricewatcha/sdk/0.1.7",
+      "User-Agent": "@pricewatcha/sdk/0.1.9",
       Accept: "application/json",
       ...(options.apiKey ? { Authorization: `Bearer ${options.apiKey}` } : {}),
       ...options.headers,
@@ -85,6 +89,9 @@ export class PricewatchaClient {
       },
       ...rest,
     });
+
+    this.lastNotice = response.headers.get("X-Pricewatcha-Notice");
+    this.lastNoticeUrl = response.headers.get("X-Pricewatcha-Notice-URL");
 
     if (!expectedList.includes(response.status)) {
       const parsed = await this.parseErrorResponse(response);

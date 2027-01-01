@@ -3,7 +3,11 @@ import { describe, it } from "node:test";
 
 import { PricewatchaAPIError, type ApiErrorBody } from "@pricewatcha/sdk";
 
-import { buildStructuredToolError, handleToolError } from "../src/utils/errors.js";
+import {
+  buildStructuredToolError,
+  handleToolError,
+  toolSuccessResult,
+} from "../src/utils/errors.js";
 
 const JOB_NOT_FOUND_BODY = {
   code: "job_not_found",
@@ -111,5 +115,33 @@ describe("MCP structured error pass-through", () => {
       if (prev === undefined) delete process.env.PRICEWATCHA_MCP_DEBUG;
       else process.env.PRICEWATCHA_MCP_DEBUG = prev;
     }
+  });
+});
+
+describe("MCP developer notices", () => {
+  it("keeps JSON first and adds one notice block", () => {
+    const result = toolSuccessResult(
+      { product_id: "demo_iphone_15_pro" },
+      "Upcoming product link changes.",
+      "https://pricewatcha.com/en/developers#product-links",
+    );
+    assert.equal(result.content.length, 2);
+    assert.equal(JSON.parse(result.content[0]?.text ?? "{}").product_id, "demo_iphone_15_pro");
+    assert.match(result.content[1]?.text ?? "", /Upcoming product link changes/);
+    assert.equal(
+      (result.structuredContent as { product_id?: string }).product_id,
+      "demo_iphone_15_pro",
+    );
+  });
+
+  it("omits the notice when the backend header is absent", () => {
+    const result = toolSuccessResult({ ok: true });
+    assert.equal(result.content.length, 1);
+  });
+
+  it("drops untrusted notice URLs", () => {
+    const result = toolSuccessResult({ ok: true }, "See docs", "https://evil.example/notice");
+    assert.equal(result.content.length, 2);
+    assert.equal(result.content[1]?.text, "See docs");
   });
 });

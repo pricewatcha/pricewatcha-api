@@ -7,7 +7,7 @@ Authenticated clients can **manage their own watchlist** via `/api/v1/watchlist`
 ## Readable fields
 
 - `product_id`, name, shop/platform
-- Product detail also includes `product_url`, the merchant product page URL. Search results omit `product_url`.
+- Product detail also includes `product_url`, the merchant product page URL. Search results omit `product_url`. Use `product_id` as the permanent identifier. Optional developer notices may appear in `X-Pricewatcha-Notice` headers.
 - Current price, currency, last checked, status
 - Price history, historical low/high, average, trend
 - `data_source` and `data_source_label` when price data comes directly from a merchant feed (`merchant_feed` → `"Direct merchant data"`)

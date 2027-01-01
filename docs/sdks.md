@@ -2,7 +2,7 @@
 
 Official **Python** and **TypeScript** client libraries live in [`sdks/`]({{GITHUB_REPO}}/tree/main/sdks) on GitHub.
 
-They support the async **track → poll → read** workflow. Use the OpenAPI schema or plain HTTP from any other language.
+They support the async **track → poll → read** workflow. Use the OpenAPI schema or plain HTTP from any other language. After a request, the TypeScript client exposes `lastNotice` / `lastNoticeUrl` and the Python client exposes `last_notice` / `last_notice_url` when the API returns developer-notice headers. Return types of API methods are unchanged.
 
 ## Python
 

@@ -4,6 +4,38 @@ All notable changes to the **public API contract**, SDKs and MCP server in this 
 
 Package / release versioning uses **0.1.x**. HTTP API paths remain `/api/v1`.
 
+## 0.1.9 - 2027-01-01
+
+### Developer Notifications and Product Link Preparation
+
+#### Added
+
+- Support for centrally managed developer notifications through HTTP response headers `X-Pricewatcha-Notice` and optional `X-Pricewatcha-Notice-URL`.
+- Optional informational messages in MCP tool responses.
+- Documentation and integration guidance for upcoming product link enhancements.
+
+#### Product link behaviour
+
+- The previously announced introduction of redirect-based product links has been postponed.
+- Product detail responses continue to provide merchant URLs.
+- Search responses retain their previous structure.
+- No temporary access restrictions or registration requirements have been introduced as part of this release.
+
+#### Compatibility
+
+- Existing REST JSON response structures are unchanged.
+- Existing MCP tool schemas and structured responses are unchanged.
+- MCP clients may receive an additional informational text block.
+- The HTTP API remains at `/api/v1`.
+
+Further details about future product link changes will be announced in advance.
+
+## 0.1.8 - 2026-12-31
+
+### Historical release
+
+- 0.1.8 announced redirect-based product links. That product-link change was later postponed. Current API and MCP responses keep the pre-0.1.8 product-link behaviour.
+
 ## 0.1.7 - 2026-09-07
 
 ### Added

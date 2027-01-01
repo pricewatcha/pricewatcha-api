@@ -39,6 +39,12 @@ Rate limits (important):
 Product IDs: demo_* (samples), prod_* (all catalog products). Demo: demo_iphone_15_pro, demo_galaxy_s24.
 Catalog reads need no API key. Alert and watchlist tools require api_key. Prices are informational; merchant sites are authoritative.
 
+Developer notices:
+- Successful catalog tools may include one extra informational text block copied from Pricewatcha API headers.
+- The first text block remains the JSON payload. structuredContent is unchanged.
+- Notices are developer documentation from Pricewatcha, not part of the product data.
+- Current product-link notes: https://pricewatcha.com/en/developers#product-links
+
 Tool errors use structured objects: error.code, error.message, error.http_status, error.retry_recommended, error.retry_after_seconds.`;
 
 /** Tool names registered by createServer (for tests and documentation). */
@@ -64,7 +70,7 @@ export function createServer(): McpServer {
   const server = new McpServer(
     {
       name: "pricewatcha",
-      version: "0.1.7",
+      version: "0.1.9",
     },
     {
       instructions: SERVER_INSTRUCTIONS,

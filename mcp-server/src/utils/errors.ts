@@ -101,19 +101,46 @@ export function handleToolError(error: unknown) {
   return toolErrorResult(body);
 }
 
-export function toolSuccessResult(data: unknown) {
+const TRUSTED_NOTICE_URL_PREFIX = "https://pricewatcha.com/";
+
+export function formatDeveloperNotice(
+  notice?: string | null,
+  noticeUrl?: string | null,
+): string | null {
+  const text = (notice || "").replace(/\s+/g, " ").trim();
+  if (!text) {
+    return null;
+  }
+  const url = (noticeUrl || "").trim();
+  if (url.startsWith(TRUSTED_NOTICE_URL_PREFIX)) {
+    return `${text}\n${url}`;
+  }
+  return text;
+}
+
+export function toolSuccessResult(
+  data: unknown,
+  notice?: string | null,
+  noticeUrl?: string | null,
+) {
   const structuredContent =
     typeof data === "object" && data !== null && !Array.isArray(data)
       ? (data as Record<string, unknown>)
       : { data };
 
+  const content: Array<{ type: "text"; text: string }> = [
+    {
+      type: "text" as const,
+      text: JSON.stringify(data, null, 2),
+    },
+  ];
+  const hint = formatDeveloperNotice(notice, noticeUrl);
+  if (hint) {
+    content.push({ type: "text" as const, text: hint });
+  }
+
   return {
-    content: [
-      {
-        type: "text" as const,
-        text: JSON.stringify(data, null, 2),
-      },
-    ],
+    content,
     structuredContent,
   };
 }

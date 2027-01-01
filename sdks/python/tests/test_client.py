@@ -270,3 +270,19 @@ def test_search_with_limit(httpx_mock: pytest.HttpMock) -> None:
     results = client.search("phone", limit=10)
     assert len(results) == 1
     assert results[0]["product_id"] == "prod_x"
+
+
+def test_search_stores_notice_headers(httpx_mock: pytest.HttpMock) -> None:
+    httpx_mock.add_response(
+        url="https://example.com/api/v1/search?q=phone",
+        json=[{"product_id": "prod_x", "name": "Phone", "shop": "Back Market"}],
+        headers={
+            "X-Pricewatcha-Notice": "Upcoming product link changes.",
+            "X-Pricewatcha-Notice-URL": "https://pricewatcha.com/en/developers#product-links",
+        },
+    )
+    client = Pricewatcha(base_url="https://example.com/api/v1")
+    results = client.search("phone")
+    assert results[0]["product_id"] == "prod_x"
+    assert client.last_notice == "Upcoming product link changes."
+    assert client.last_notice_url == "https://pricewatcha.com/en/developers#product-links"

@@ -2,7 +2,7 @@
 
 The **official Pricewatcha MCP server** is implemented in [`../mcp-server/`](../mcp-server/).
 
-It exposes tools for AI Agents on top of the public HTTP API and [`@pricewatcha/sdk`](../sdks/typescript/) — no duplicated ingestion logic.
+It exposes tools for AI Agents on top of the public HTTP API and [`@pricewatcha/sdk`](../sdks/typescript/) — no duplicated ingestion logic. Successful catalog tools may add one extra informational notice from the API. Current product-link notes: [developer documentation](https://pricewatcha.com/en/developers#product-links).
 
 ## Tool reference (schema)
 

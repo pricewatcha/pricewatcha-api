@@ -110,7 +110,7 @@ paths:
               url: https://www.backmarket.de/de-de/p/example-product
       responses:
         "200":
-          description: Job state after bounded wait (same schema as GET /jobs/{jobId})
+          description: Job state after bounded wait (same schema as GET /jobs/{jobId}). Completed jobs may include X-Pricewatcha-Notice and X-Pricewatcha-Notice-URL.
           headers:
             X-RateLimit-Limit:
               schema: { type: integer }
@@ -147,6 +147,8 @@ paths:
         HTTP 200 with `status: "failed"` means the job was found but scraping failed — read `error`.
 
         Jobs are retained for 72 hours after creation.
+
+        Completed jobs may include X-Pricewatcha-Notice and X-Pricewatcha-Notice-URL.
       parameters:
         - name: jobId
           in: path
@@ -180,7 +182,7 @@ paths:
       tags: [intelligence]
       operationId: getProduct
       summary: Get product intelligence
-      description: Public product detail. Optional API key uses higher per-account product-read quotas.
+      description: Public product detail. Optional API key uses higher per-account product-read quotas. product_url is the merchant product page URL. Successful responses may include X-Pricewatcha-Notice and X-Pricewatcha-Notice-URL.
       parameters:
         - name: productId
           in: path
@@ -213,7 +215,7 @@ paths:
       tags: [intelligence]
       operationId: getPriceHistory
       summary: Get price history and trend
-      description: Public price history. Optional API key uses higher per-account product-read quotas.
+      description: Public price history. Optional API key uses higher per-account product-read quotas. Successful responses may include X-Pricewatcha-Notice and X-Pricewatcha-Notice-URL.
       parameters:
         - name: productId
           in: path
@@ -395,6 +397,7 @@ paths:
         Returns all catalog products with public product-level fields (dashboard, API, MCP, and demo).
         Does not expose user accounts, emails, watchlists, or alert settings.
         Optional API key uses higher per-account search quotas.
+        Successful responses may include X-Pricewatcha-Notice and X-Pricewatcha-Notice-URL.
       parameters:
         - name: q
           in: query

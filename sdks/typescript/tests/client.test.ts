@@ -323,4 +323,25 @@ describe("PricewatchaClient", () => {
     assert.equal(results.length, 1);
     assert.equal(results[0]?.product_id, "prod_x");
   });
+
+  it("stores developer notice headers without changing return types", async () => {
+    const fetchMock: typeof fetch = async () =>
+      new Response(JSON.stringify([{ product_id: "prod_x" }]), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Pricewatcha-Notice": "Upcoming product link changes.",
+          "X-Pricewatcha-Notice-URL": "https://pricewatcha.com/en/developers#product-links",
+        },
+      });
+
+    const client = new PricewatchaClient({
+      baseUrl: "https://example.com/api/v1",
+      fetch: fetchMock,
+    });
+    const results = await client.search("phone");
+    assert.equal(results[0]?.product_id, "prod_x");
+    assert.equal(client.lastNotice, "Upcoming product link changes.");
+    assert.equal(client.lastNoticeUrl, "https://pricewatcha.com/en/developers#product-links");
+  });
 });

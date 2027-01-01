@@ -6,4 +6,6 @@ Pricewatcha exposes a **remote MCP endpoint**: no local installation required. C
 {{MCP_URL}}
 ```
 
+Successful catalog tools may add one extra informational text block when the API returns `X-Pricewatcha-Notice`. The JSON payload and tool schemas stay unchanged. Current product-link notes: [developer documentation](https://pricewatcha.com/en/developers#product-links).
+
 For step-by-step setup, see [Claude](#integration-claude), [ChatGPT](#integration-chatgpt), [n8n](#integration-n8n) and [Make](#integration-make) below.

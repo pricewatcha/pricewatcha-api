@@ -23,7 +23,7 @@ curl -s "https://pricewatcha.com/api/v1/products/demo_iphone_15_pro"
 curl -s "https://pricewatcha.com/api/v1/search?q=iphone+15&limit=10"
 ```
 
-Search is **case-insensitive token AND** (all terms must appear; word order does not matter). Results include the full Pricewatcha catalog, not only URLs submitted via `POST /track`. Use `product_id` from search for product and price-history endpoints (`prod_*` or `demo_*`).
+Search is **case-insensitive token AND** (all terms must appear; word order does not matter). Results include the full Pricewatcha catalog, not only URLs submitted via `POST /track`. Use `product_id` from search for product and price-history endpoints (`prod_*` or `demo_*`). Successful product reads may include developer-notice headers; see [product links](https://pricewatcha.com/en/developers#product-links).
 
 #### Path 2: Track a product and get price history
 
@@ -475,7 +475,7 @@ curl -s "https://pricewatcha.com/api/v1/search?q=Darth+Vader+DX27"
 ]
 ```
 
-Search results do not include `product_url`. Use `product_id` to call `GET /products/{product_id}` and read `product_url` there. On product detail, `product_url` is the merchant product page URL.
+Search results do not include `product_url`. Use `product_id` to call `GET /products/{product_id}` and read `product_url` there. On product detail, `product_url` is the merchant product page URL. Successful product reads may include `X-Pricewatcha-Notice` and `X-Pricewatcha-Notice-URL`; see [product links](https://pricewatcha.com/en/developers#product-links).
 
 Results always include `google_product_category_id` and `google_product_category_name` (`null` when unset). You do not need an extra query parameter.
 
@@ -502,7 +502,7 @@ Authenticated clients can **manage their own watchlist** via `/api/v1/watchlist`
 ### Readable fields
 
 - `product_id`, name, shop/platform
-- Product detail also includes `product_url`, the merchant product page URL. Search results omit `product_url`.
+- Product detail also includes `product_url`, the merchant product page URL. Search results omit `product_url`. Use `product_id` as the permanent identifier. Optional developer notices may appear in `X-Pricewatcha-Notice` headers.
 - Current price, currency, last checked, status
 - Price history, historical low/high, average, trend
 - `data_source` and `data_source_label` when price data comes directly from a merchant feed (`merchant_feed` → `"Direct merchant data"`)
@@ -963,6 +963,8 @@ Pricewatcha exposes a **remote MCP endpoint**: no local installation required. C
 https://mcp.pricewatcha.com
 ```
 
+Successful catalog tools may add one extra informational text block when the API returns `X-Pricewatcha-Notice`. The JSON payload and tool schemas stay unchanged. Current product-link notes: [developer documentation](https://pricewatcha.com/en/developers#product-links).
+
 For step-by-step setup, see [Claude](#integration-claude), [ChatGPT](#integration-chatgpt), [n8n](#integration-n8n) and [Make](#integration-make) below.
 
 ---
@@ -1360,7 +1362,7 @@ Connect the Virtual Input (triggered by the MQTT subscription) to your notificat
 
 Official **Python** and **TypeScript** client libraries live in [`sdks/`](https://github.com/pricewatcha/pricewatcha-api/tree/main/sdks) on GitHub.
 
-They support the async **track → poll → read** workflow. Use the OpenAPI schema or plain HTTP from any other language.
+They support the async **track → poll → read** workflow. Use the OpenAPI schema or plain HTTP from any other language. After a request, the TypeScript client exposes `lastNotice` / `lastNoticeUrl` and the Python client exposes `last_notice` / `last_notice_url` when the API returns developer-notice headers. Return types of API methods are unchanged.
 
 ### Python
 
@@ -1398,6 +1400,38 @@ Generate clients in other languages from the [OpenAPI spec](https://github.com/p
 All notable changes to the **public API contract**, SDKs and MCP server in this repository.
 
 Package / release versioning uses **0.1.x**. HTTP API paths remain `/api/v1`.
+
+### 0.1.9 - 2027-01-01
+
+#### Developer Notifications and Product Link Preparation
+
+##### Added
+
+- Support for centrally managed developer notifications through HTTP response headers `X-Pricewatcha-Notice` and optional `X-Pricewatcha-Notice-URL`.
+- Optional informational messages in MCP tool responses.
+- Documentation and integration guidance for upcoming product link enhancements.
+
+##### Product link behaviour
+
+- The previously announced introduction of redirect-based product links has been postponed.
+- Product detail responses continue to provide merchant URLs.
+- Search responses retain their previous structure.
+- No temporary access restrictions or registration requirements have been introduced as part of this release.
+
+##### Compatibility
+
+- Existing REST JSON response structures are unchanged.
+- Existing MCP tool schemas and structured responses are unchanged.
+- MCP clients may receive an additional informational text block.
+- The HTTP API remains at `/api/v1`.
+
+Further details about future product link changes will be announced in advance.
+
+### 0.1.8 - 2026-12-31
+
+#### Historical release
+
+- 0.1.8 announced redirect-based product links. That product-link change was later postponed. Current API and MCP responses keep the pre-0.1.8 product-link behaviour.
 
 ### 0.1.7 - 2026-09-07
 

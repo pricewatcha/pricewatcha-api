@@ -10,6 +10,7 @@ const ROOT_HTML = `<!DOCTYPE html>
 </head>
 <body>
   <p>Pricewatcha MCP server — use POST for MCP requests.</p>
+  <p>Successful catalog tools may include one extra informational notice from the Pricewatcha API. Product-link notes: <a href="https://pricewatcha.com/en/developers#product-links">developer documentation</a>.</p>
   <p>
     <a href="https://pricewatcha.com">Pricewatcha</a> ·
     <a href="https://pricewatcha.com/en/developers">Developer docs</a> ·

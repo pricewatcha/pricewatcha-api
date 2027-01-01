@@ -24,8 +24,9 @@ export function registerGetPriceHistory(server: McpServer): void {
     },
     async ({ product_id }) => {
       try {
-        const history = await getClient().getPriceHistory(product_id);
-        return toolSuccessResult(history);
+        const client = getClient();
+        const history = await client.getPriceHistory(product_id);
+        return toolSuccessResult(history, client.lastNotice, client.lastNoticeUrl);
       } catch (error) {
         return handleToolError(error);
       }

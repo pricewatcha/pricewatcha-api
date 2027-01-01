@@ -48,7 +48,7 @@ curl -s "{{API_BASE}}/search?q=Darth+Vader+DX27"
 ]
 ```
 
-Search results do not include `product_url`. Use `product_id` to call `GET /products/{product_id}` and read `product_url` there. On product detail, `product_url` is the merchant product page URL.
+Search results do not include `product_url`. Use `product_id` to call `GET /products/{product_id}` and read `product_url` there. On product detail, `product_url` is the merchant product page URL. Successful product reads may include `X-Pricewatcha-Notice` and `X-Pricewatcha-Notice-URL`; see [product links](https://pricewatcha.com/en/developers#product-links).
 
 Results always include `google_product_category_id` and `google_product_category_name` (`null` when unset). You do not need an extra query parameter.
 

@@ -6,7 +6,7 @@
     "url": "https://github.com/pricewatcha/pricewatcha-api",
     "source": "github"
   },
-  "version": "0.1.7",
+  "version": "0.1.9",
   "remotes": [
     {
       "type": "streamable-http",

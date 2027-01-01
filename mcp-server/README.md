@@ -18,7 +18,7 @@ https://mcp.pricewatcha.com
 | **ChatGPT** | Settings → Apps → Connect an app → paste URL |
 | **Other MCP clients** | Use the URL above with Streamable HTTP transport |
 
-No API key required for catalog reads. Price-alert tools require a key from [pricewatcha.com/en/developers](https://pricewatcha.com/en/developers).
+No API key required for catalog reads. Price-alert tools require a key from [pricewatcha.com/en/developers](https://pricewatcha.com/en/developers). Successful catalog tools may include one extra informational notice copied from the Pricewatcha API. Product-link notes: [developer documentation](https://pricewatcha.com/en/developers#product-links).
 
 See also [`../mcp/README.md`](../mcp/README.md).
 

@@ -40,11 +40,13 @@ class Pricewatcha:
         self.timeout = timeout
         self._api_key = api_key
         self._owns_client = client is None
+        self.last_notice: str | None = None
+        self.last_notice_url: str | None = None
 
         if client is not None:
             self._client = client
         else:
-            headers: dict[str, str] = {"User-Agent": "pricewatcha-python/0.1.7"}
+            headers: dict[str, str] = {"User-Agent": "pricewatcha-python/0.1.9"}
             if api_key:
                 headers["Authorization"] = f"Bearer {api_key}"
             self._client = httpx.Client(timeout=timeout, headers=headers)
@@ -87,6 +89,8 @@ class Pricewatcha:
             expected = expected_status
 
         response = self._client.request(method, self._url(path), **kwargs)
+        self.last_notice = response.headers.get("X-Pricewatcha-Notice")
+        self.last_notice_url = response.headers.get("X-Pricewatcha-Notice-URL")
         if response.status_code not in expected:
             message, error_body = self._parse_error_response(response)
             raise PricewatchaAPIError(
