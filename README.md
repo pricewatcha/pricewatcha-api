@@ -455,7 +455,6 @@ curl -s "https://pricewatcha.com/api/v1/search?q=Darth+Vader+DX27"
     "product_id": "demo_iphone_15_pro",
     "name": "Apple iPhone 15 Pro 128GB (Refurbished)",
     "shop": "Back Market",
-    "product_url": "https://www.backmarket.de/de-de/p/example-iphone-15-pro",
     "current_price": 563,
     "currency": "EUR",
     "status": "active",
@@ -467,7 +466,6 @@ curl -s "https://pricewatcha.com/api/v1/search?q=Darth+Vader+DX27"
     "product_id": "prod_a1b2c3d4e5",
     "name": "iPhone 15 Pro",
     "shop": "Swappie",
-    "product_url": "https://swappie.com/de/p/iphone-15-pro/",
     "current_price": 505,
     "currency": "EUR",
     "status": "active",
@@ -477,7 +475,7 @@ curl -s "https://pricewatcha.com/api/v1/search?q=Darth+Vader+DX27"
 ]
 ```
 
-Use `product_url` for direct linking without an extra `GET /products/{id}` call.
+Search results do not include `product_url`. Use `product_id` to call `GET /products/{product_id}` and read `product_url` there. On product detail, `product_url` is the merchant product page URL.
 
 Results always include `google_product_category_id` and `google_product_category_name` (`null` when unset). You do not need an extra query parameter.
 
@@ -503,14 +501,15 @@ Authenticated clients can **manage their own watchlist** via `/api/v1/watchlist`
 
 ### Readable fields
 
-- `product_id`, name, shop/platform, product URL
+- `product_id`, name, shop/platform
+- Product detail also includes `product_url`, the merchant product page URL. Search results omit `product_url`.
 - Current price, currency, last checked, status
 - Price history, historical low/high, average, trend
 - `data_source` and `data_source_label` when price data comes directly from a merchant feed (`merchant_feed` → `"Direct merchant data"`)
 - `google_product_category_id` and `google_product_category_name` on product detail and search (null when unset). Search does not require an extra query parameter.
 - Demo entries may include `"preview": true`
 
-Search, product detail and price history return the same fields whether the product was added via dashboard, API, MCP or demo data.
+Search, product detail and price history return catalog fields whether the product was added via dashboard, API, MCP or demo data. Search results omit `product_url`; product detail includes the merchant `product_url`.
 
 ### Continuous updates
 

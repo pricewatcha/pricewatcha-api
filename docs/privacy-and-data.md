@@ -6,14 +6,15 @@ Authenticated clients can **manage their own watchlist** via `/api/v1/watchlist`
 
 ## Readable fields
 
-- `product_id`, name, shop/platform, product URL
+- `product_id`, name, shop/platform
+- Product detail also includes `product_url`, the merchant product page URL. Search results omit `product_url`.
 - Current price, currency, last checked, status
 - Price history, historical low/high, average, trend
 - `data_source` and `data_source_label` when price data comes directly from a merchant feed (`merchant_feed` → `"Direct merchant data"`)
 - `google_product_category_id` and `google_product_category_name` on product detail and search (null when unset). Search does not require an extra query parameter.
 - Demo entries may include `"preview": true`
 
-Search, product detail and price history return the same fields whether the product was added via dashboard, API, MCP or demo data.
+Search, product detail and price history return catalog fields whether the product was added via dashboard, API, MCP or demo data. Search results omit `product_url`; product detail includes the merchant `product_url`.
 
 ## Continuous updates
 

@@ -420,7 +420,7 @@ paths:
           description: Maximum number of results to return after exclusion filtering (default 50, max 200)
       responses:
         "200":
-          description: Search results
+          description: Search results. Search omits product_url; call GET /products/{productId} for the merchant product URL.
           content:
             application/json:
               schema:
@@ -885,6 +885,7 @@ components:
               description: { type: string }
         disclaimer:
           type: string
+          description: Public catalog reads need no API key. API keys are available after free registration for higher quotas and authenticated endpoints.
         agent_ready:
           type: boolean
 
@@ -1013,6 +1014,7 @@ components:
         product_url:
           type: string
           format: uri
+          description: Merchant product page URL.
         currency:
           type: string
         current_price:

@@ -28,7 +28,6 @@ curl -s "{{API_BASE}}/search?q=Darth+Vader+DX27"
     "product_id": "demo_iphone_15_pro",
     "name": "Apple iPhone 15 Pro 128GB (Refurbished)",
     "shop": "Back Market",
-    "product_url": "https://www.backmarket.de/de-de/p/example-iphone-15-pro",
     "current_price": 563,
     "currency": "EUR",
     "status": "active",
@@ -40,7 +39,6 @@ curl -s "{{API_BASE}}/search?q=Darth+Vader+DX27"
     "product_id": "prod_a1b2c3d4e5",
     "name": "iPhone 15 Pro",
     "shop": "Swappie",
-    "product_url": "https://swappie.com/de/p/iphone-15-pro/",
     "current_price": 505,
     "currency": "EUR",
     "status": "active",
@@ -50,7 +48,7 @@ curl -s "{{API_BASE}}/search?q=Darth+Vader+DX27"
 ]
 ```
 
-Use `product_url` for direct linking without an extra `GET /products/{id}` call.
+Search results do not include `product_url`. Use `product_id` to call `GET /products/{product_id}` and read `product_url` there. On product detail, `product_url` is the merchant product page URL.
 
 Results always include `google_product_category_id` and `google_product_category_name` (`null` when unset). You do not need an extra query parameter.
 
